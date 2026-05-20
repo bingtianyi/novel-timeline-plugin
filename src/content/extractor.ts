@@ -5,6 +5,7 @@
 
 import { getDomain } from '../shared/utils';
 import { NOVEL_SITE_SELECTORS } from '../shared/constants';
+import { ContentOverlay } from './overlay';
 
 interface SiteSelectors {
   content: string;
@@ -100,5 +101,13 @@ export class ContentExtractor {
       title: rawTitle.trim(),
       content: this.cleanText(rawContent),
     };
+  }
+}
+
+let overlayInstance: ContentOverlay | null = null;
+
+export function onExecute(): void {
+  if (!overlayInstance) {
+    overlayInstance = new ContentOverlay();
   }
 }

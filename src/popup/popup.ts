@@ -3,6 +3,10 @@ import { NovelDatabase } from '../storage/db';
 
 const db = new NovelDatabase();
 
+function popupLog(msg: string, data?: unknown): void {
+  console.log(`[NovelTimeline][Popup] ${msg}`, data ?? '');
+}
+
 /**
  * 从 chrome.storage.local 读取已保存的 API Key
  */
@@ -158,6 +162,7 @@ async function init(): Promise<void> {
   // 分析当前小说
   analyzeBtn.addEventListener('click', async () => {
     const tab = await getCurrentTab();
+    popupLog('点击分析', { tabId: tab?.id, url: tab?.url });
     if (!tab?.id) {
       showStatus(settingsSection, '无法获取当前标签页', 'error');
       return;
@@ -167,31 +172,55 @@ async function init(): Promise<void> {
       analyzeBtn.disabled = true;
       analyzeBtn.textContent = '正在提取内容...';
 
-      // 发送 EXTRACT_CONTENT 消息到 content script
-      const response = (await sendMessageToTab(tab.id, {
-        type: 'EXTRACT_CONTENT',
-        payload: { url: tab.url ?? '' },
+      // 通过 background 中转，由 background 动态注入 content script
+      popupLog('发送 EXTRACT_CONTENT');
+      const response = (await new Promise<Record<string, unknown>>((resolve) => {
+        chrome.runtime.sendMessage(
+          {
+            type: 'EXTRACT_CONTENT',
+            payload: { url: tab.url ?? '', tabId: tab.id },
+          },
+          (resp) => resolve(resp as Record<string, unknown>),
+        );
       })) as { content?: string } | undefined;
 
+      popupLog('EXTRACT_CONTENT 响应:', response);
+
       if (!response?.content) {
+        popupLog('提取内容失败');
         showStatus(settingsSection, '未能提取到小说内容', 'error');
         analyzeBtn.textContent = '分析当前小说';
         analyzeBtn.disabled = false;
         return;
       }
 
+      popupLog(`提取内容成功, 长度: ${response.content.length}`);
       analyzeBtn.textContent = '正在分析...';
 
-      // 发送 ANALYZE_NOVEL 消息到 background script
-      chrome.runtime.sendMessage({
-        type: 'ANALYZE_NOVEL',
-        payload: {
-          content: response.content,
-          url: tab.url ?? '',
-        },
-      });
+      // 发送 ANALYZE_NOVEL 消息到 background script 并等待响应
+      const result = (await new Promise<Record<string, unknown>>((resolve) => {
+        chrome.runtime.sendMessage(
+          {
+            type: 'ANALYZE_NOVEL',
+            payload: {
+              content: response.content,
+              url: tab.url ?? '',
+            },
+          },
+          (resp) => resolve(resp as Record<string, unknown>),
+        );
+      }));
 
-      showStatus(settingsSection, '分析请求已发送', 'success');
+      popupLog('ANALYZE_NOVEL 响应:', result);
+
+      if (result?.error) {
+        popupLog('分析失败:', result.error);
+        showStatus(settingsSection, String(result.error), 'error');
+      } else {
+        popupLog('分析完成');
+        showStatus(settingsSection, '分析完成', 'success');
+        await renderNovelList();
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : '分析失败';
       showStatus(settingsSection, message, 'error');
@@ -210,9 +239,30 @@ async function init(): Promise<void> {
     }
 
     try {
-      await sendMessageToTab(tab.id, { type: 'TOGGLE_PANEL' });
+      const result = await new Promise<Record<string, unknown>>((resolve) => {
+        chrome.runtime.sendMessage(
+          { type: 'TOGGLE_PANEL', payload: { tabId: tab.id } },
+          (resp) => resolve(resp as Record<string, unknown>),
+        );
+      });
+      if (result?.error) {
+        showStatus(settingsSection, String(result.error), 'error');
+      }
     } catch {
       showStatus(settingsSection, '面板切换失败', 'error');
+    }
+  });
+
+  // 监听分析进度消息
+  chrome.runtime.onMessage.addListener((message: { type: string; payload?: { completed: number; total: number } }) => {
+    if (message.type === 'ANALYSIS_PROGRESS' && message.payload) {
+      const { completed, total } = message.payload;
+      analyzeBtn.textContent = `分析中 ${completed}/${total}...`;
+    }
+    if (message.type === 'ANALYSIS_COMPLETE') {
+      analyzeBtn.textContent = '分析当前小说';
+      analyzeBtn.disabled = false;
+      renderNovelList();
     }
   });
 

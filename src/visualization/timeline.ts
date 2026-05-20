@@ -57,6 +57,12 @@ export class TimelineRenderer {
    * 渲染时间线
    */
   render(events: TimelineEvent[]): void {
+    // 销毁旧实例
+    if (this.timeline) {
+      this.timeline.destroy();
+      this.timeline = null;
+    }
+
     const items = this.eventsToItems(events);
 
     // 按 chapterIndex 去重生成 groups
@@ -72,6 +78,11 @@ export class TimelineRenderer {
       };
     });
 
+    // 确保容器有最小高度
+    if (this.container.clientHeight < 100) {
+      this.container.style.minHeight = '300px';
+    }
+
     const options = {
       stack: true,
       showCurrentTime: false,
@@ -79,6 +90,7 @@ export class TimelineRenderer {
       margin: { item: 10 },
     };
 
+    console.log('[NovelTimeline] vis-timeline items:', items.length, 'groups:', groups.length);
     this.timeline = new Timeline(this.container, items, groups, options);
 
     // 注册点击事件

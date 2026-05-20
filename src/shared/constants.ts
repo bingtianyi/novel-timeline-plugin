@@ -10,7 +10,8 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const AI_CONFIG = {
-  MODEL: 'claude-sonnet-4-6-20250514',
+  BASE_URL: 'https://token-plan-cn.xiaomimimo.com/anthropic',
+  MODEL: 'mimo-v2.5-pro',
   MAX_TOKENS: 4096,
   CHUNK_SIZE: 5000,
 } as const;

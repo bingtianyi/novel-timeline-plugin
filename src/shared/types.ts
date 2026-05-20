@@ -62,11 +62,11 @@ export interface NovelSummary {
  * 使用 discriminated union 模式实现类型安全的消息传递
  */
 export type MessageType =
-  | { type: 'EXTRACT_CONTENT'; payload: { url: string } }
-  | { type: 'ANALYZE_NOVEL'; payload: { chapters: Chapter[]; apiKey: string } }
+  | { type: 'EXTRACT_CONTENT'; payload: { url: string; tabId?: number } }
+  | { type: 'ANALYZE_NOVEL'; payload: { content: string; url: string } }
   | { type: 'ANALYSIS_COMPLETE'; payload: { analysis: NovelAnalysis } }
   | { type: 'ANALYSIS_PROGRESS'; payload: { completed: number; total: number } }
   | { type: 'JUMP_TO_POSITION'; payload: { domSelector: string; textOffset: number } }
   | { type: 'GET_ANALYSIS'; payload: { novelId: string } }
-  | { type: 'TOGGLE_PANEL'; payload?: undefined }
+  | { type: 'TOGGLE_PANEL'; payload?: { tabId?: number } }
   | { type: 'ERROR'; payload: { message: string; code?: string } };

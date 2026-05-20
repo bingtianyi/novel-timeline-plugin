@@ -25,7 +25,11 @@ export class AIClient {
       throw new Error('API key 不能为空');
     }
 
-    this.client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+    this.client = new Anthropic({
+      apiKey,
+      baseURL: AI_CONFIG.BASE_URL,
+      dangerouslyAllowBrowser: true,
+    });
     this.parser = new AIResponseParser();
   }
 

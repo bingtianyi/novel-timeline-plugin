@@ -10,6 +10,7 @@ import type { NovelAnalysis, MessageType } from '../shared/types';
 const timelineView = document.getElementById('timeline-view')!;
 const summaryView = document.getElementById('summary-view')!;
 const loadingEl = document.getElementById('loading')!;
+const progressText = document.getElementById('progress-text')!;
 const zoomInBtn = document.getElementById('zoom-in')!;
 const zoomOutBtn = document.getElementById('zoom-out')!;
 const fitAllBtn = document.getElementById('fit-all')!;
@@ -43,6 +44,9 @@ function handleMessage(message: MessageType): void {
   switch (message.type) {
     case 'ANALYSIS_COMPLETE':
       renderAnalysis(message.payload.analysis);
+      break;
+    case 'ANALYSIS_PROGRESS':
+      progressText.textContent = `进度: ${message.payload.completed} / ${message.payload.total} 章`;
       break;
     case 'ERROR':
       hideLoading();
