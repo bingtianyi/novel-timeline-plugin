@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novel Timeline</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="popup-header">
+      <h1>Novel Timeline</h1>
+      <p class="subtitle">小说时间线导图</p>
+    </header>
+    <main class="popup-main">
+      <section class="settings-section">
+        <label for="api-key">Claude API Key</label>
+        <input type="password" id="api-key" placeholder="sk-ant-..." />
+        <button id="save-key" class="btn btn-secondary">保存</button>
+      </section>
+      <section class="actions-section">
+        <button id="analyze-btn" class="btn btn-primary" disabled>分析当前小说</button>
+        <button id="toggle-panel" class="btn btn-secondary">显示/隐藏时间线</button>
+      </section>
+      <section class="novels-section">
+        <h3>已分析的小说</h3>
+        <ul id="novel-list" class="novel-list">
+          <li class="empty-state">暂无记录</li>
+        </ul>
+      </section>
+    </main>
+    <footer class="popup-footer">
+      <span class="version">v0.1.0</span>
+    </footer>
+  </div>
+  <script type="module" src="popup.ts"></script>
+</body>
+</html>

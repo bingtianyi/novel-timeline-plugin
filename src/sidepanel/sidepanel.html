@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novel Timeline</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div id="app">
+    <header class="sp-header">
+      <h1>小说时间线</h1>
+      <div class="sp-controls">
+        <button id="zoom-in" class="sp-btn" title="放大">+</button>
+        <button id="zoom-out" class="sp-btn" title="缩小">-</button>
+        <button id="fit-all" class="sp-btn" title="适应全部">⊞</button>
+      </div>
+    </header>
+    <div id="timeline-view" class="sp-timeline"></div>
+    <div id="summary-view" class="sp-summary"></div>
+    <div id="loading" class="sp-loading" style="display:none;">
+      <div class="sp-spinner"></div>
+      <p>正在分析...</p>
+    </div>
+  </div>
+  <script type="module" src="sidepanel.ts"></script>
+</body>
+</html>

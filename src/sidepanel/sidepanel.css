@@ -1,0 +1,189 @@
+/* ===== Novel Timeline Side Panel ===== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #f5f5f7;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* --- Header --- */
+
+.sp-header {
+  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #c084fc 100%);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+}
+
+.sp-header h1 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.sp-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.sp-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.sp-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.sp-btn:active {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* --- Timeline Container --- */
+
+.sp-timeline {
+  min-height: 300px;
+  margin: 12px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.04);
+  padding: 12px;
+  overflow-x: auto;
+}
+
+/* Override vis-timeline styles for better integration */
+.sp-timeline .vis-timeline {
+  border: none;
+  font-family: inherit;
+}
+
+.sp-timeline .vis-item.turning-point {
+  background-color: #ede9fe;
+  border-color: #7c3aed;
+  border-left: 3px solid #7c3aed;
+  border-radius: 4px;
+}
+
+.sp-timeline .vis-item.normal-event {
+  background-color: #f5f3ff;
+  border-color: #c4b5fd;
+  border-radius: 4px;
+}
+
+.sp-timeline .vis-item.vis-selected {
+  background-color: #ddd6fe;
+  border-color: #7c3aed;
+}
+
+.sp-timeline .vis-time-axis .vis-text {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+/* --- Summary Panel --- */
+
+.sp-summary {
+  margin: 0 12px 12px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.sp-summary h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #ede9fe;
+}
+
+.sp-summary h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #7c3aed;
+  margin: 14px 0 8px;
+}
+
+.sp-summary .plot-summary {
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.sp-summary ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sp-summary li {
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  background: #faf5ff;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  border-left: 3px solid #c4b5fd;
+}
+
+.sp-summary li:hover {
+  background: #f3e8ff;
+}
+
+/* --- Loading Spinner --- */
+
+.sp-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  color: #7c3aed;
+}
+
+.sp-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #ede9fe;
+  border-top-color: #7c3aed;
+  border-radius: 50%;
+  animation: sp-spin 0.8s linear infinite;
+  margin-bottom: 12px;
+}
+
+@keyframes sp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sp-loading p {
+  font-size: 14px;
+  color: #6b7280;
+}
